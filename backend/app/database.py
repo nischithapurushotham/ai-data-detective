@@ -18,7 +18,25 @@ def list_tables():
     finally:
         connection.close()
 
-
+def list_relationships():
+    connection = connect()
+    try:
+        return connection.execute(
+            """
+            SELECT m.name, f."from", f."table", f."to"
+            FROM sqlite_master AS m
+            JOIN pragma_foreign_key_list(m.name) AS f
+            WHERE m.type = 'table'
+            ORDER BY m.name
+            """
+        ).fetchall()
+    finally:
+        connection.close()
 if __name__ == "__main__":
     for table in list_tables():
         print(table)
+
+    print("\nRelationships:")
+    for table, column, target, target_column in list_relationships():
+        print(f"{table}.{column} -> {target}.{target_column}")
+        
