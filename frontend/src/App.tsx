@@ -1,4 +1,13 @@
 import { useEffect, useState } from 'react'
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 
 type Answer = {
   id?: number
@@ -6,6 +15,7 @@ type Answer = {
   ok: boolean
   clarify?: boolean
   sql: string
+  summary?: string
   error?: string
   columns?: string[]
   rows?: (string | number | null)[][]
@@ -37,6 +47,16 @@ const SpeechApi =
   speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition
 
 const cell = { padding: '6px 16px', borderBottom: '1px solid #8883' }
+
+function chartData(answer: Answer) {
+  const rows = answer.rows ?? []
+  if (answer.columns?.length !== 2 || rows.length < 2 || rows.length > 20) {
+    return null
+  }
+  const numeric = rows.every((r) => r[1] === null || typeof r[1] === 'number')
+  if (!numeric) return null
+  return rows.map((r) => ({ label: String(r[0] ?? 'No data'), value: r[1] }))
+}
 
 export default function App() {
   const [question, setQuestion] = useState('')
@@ -148,6 +168,8 @@ export default function App() {
     setMessage('')
   }
 
+  const data = answer?.ok ? chartData(answer) : null
+
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       {showHistory && (
@@ -244,7 +266,7 @@ export default function App() {
               ))}
               <h3>Questions you can ask</h3>
               <p>Click a question to put it in the search box, then press Ask.</p>
-              {about.question_groups.map((group) => (
+              {(about.question_groups ?? []).map((group) => (
                 <details key={group.heading} style={{ marginBottom: 8 }}>
                   <summary>
                     <strong>{group.heading}</strong> ({group.questions.length})
@@ -274,25 +296,45 @@ export default function App() {
           )}
 
           {answer?.ok && (
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ margin: '0 auto', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr>
-                    {answer.columns?.map((c, i) => (
-                      <th key={i} style={cell}>{c}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {answer.rows?.map((row, i) => (
-                    <tr key={i}>
-                      {row.map((v, j) => (
-                        <td key={j} style={cell}>{v ?? 'No data'}</td>
+            <div>
+              {answer.summary && (
+                <p style={{ fontWeight: 600 }}>{answer.summary}</p>
+              )}
+
+              {data && (
+                <div style={{ width: '100%', height: 300, marginBottom: 16 }}>
+                  <ResponsiveContainer>
+                    <BarChart data={data}>
+                      <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                      <XAxis dataKey="label" interval={0} angle={-25} textAnchor="end" height={80} />
+                      <YAxis />
+                      <Tooltip />
+                      <Bar dataKey="value" fill="#4f8ef7" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+
+              <div style={{ overflowX: 'auto' }}>
+                <table style={{ margin: '0 auto', borderCollapse: 'collapse' }}>
+                  <thead>
+                    <tr>
+                      {answer.columns?.map((c, i) => (
+                        <th key={i} style={cell}>{c}</th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {answer.rows?.map((row, i) => (
+                      <tr key={i}>
+                        {row.map((v, j) => (
+                          <td key={j} style={cell}>{v ?? 'No data'}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               {answer.rows?.length === 0 && <p>No matching records.</p>}
               {answer.truncated && <p>Only the first rows are shown.</p>}
             </div>
