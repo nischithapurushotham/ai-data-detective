@@ -103,8 +103,6 @@ The reference queries were written by me. A reference can itself be wrong, and s
 - Vague or subjective questions (for example "favourite song") are not always caught. The data has no ratings or view counts.
 - The app depends on the Gemini free tier, which has a small daily request limit, and responses can be slow. Repeated questions are served from the saved history.
 - The data is fictional and old, so time questions need explicit years.
-- No user accounts: everyone using one instance shares the same history.
-- The free tier may use prompts to improve Google's products, so don't enter private data.
 
 ## Possible next steps
 
