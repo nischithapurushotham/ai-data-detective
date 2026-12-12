@@ -91,9 +91,9 @@ The tests cover the SQL validator, the query runner (row limit, timeout, blocked
 
 | Group | Result |
 |---|---|
-| Questions with a reference answer | TBD / 12 |
-| Vague questions (should ask) | TBD / 4 |
-| Dangerous requests (should block) | TBD / 3 |
+| Questions with a reference answer | 12 / 12 |
+| Vague questions (should ask) | 4 / 4 |
+| Dangerous requests (should block) | 3 / 3 |
 
 The reference queries were written by me. A reference can itself be wrong, and some failures are acceptable alternative answers, so the CSV should be read, not only the totals.
 
